@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slingshot Box Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: Arial, sans-serif;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        h1 {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .info-bar {
+            display: flex;
+            gap: 40px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .shop-bar {
+            display: flex;
+            gap: 20px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 12px;
+            color: white;
+        }
+        
+        .shop-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            min-width: 120px;
+        }
+        
+        .shop-item button {
+            padding: 8px 12px;
+            font-size: 14px;
+            background-color: rgba(255,255,255,0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 8px;
+        }
+        
+        .shop-item button:hover {
+            background-color: rgba(255,255,255,0.25);
+        }
+                .shop-item {
+            position: relative;
+        }
+        
+        .discount-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #ff6b6b, #ff0000);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 11px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transform: rotate(15deg);
+            white-space: nowrap;
+        }
+                canvas {
+            border: 3px solid white;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+            cursor: crosshair;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+        
+        .controls {
+            color: white;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .controls p {
+            margin: 5px 0;
+        }
+        
+        .controls button {
+            margin-top: 10px;
+            margin-right: 8px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .controls button:hover {
+            background-color: #45a049;
+        }
+        
+        button {
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🎯 Slingshot Box Game</h1>
+        <div class="info-bar">
+            <div>Score: <span id="score">0</span></div>
+            <div>Wave: <span id="wave">1</span></div>
+            <div>Targets: <span id="targets">10</span></div>
+            <div>Coins: <span id="coins">0</span></div>
+        </div>
+        <div class="shop-bar">
+            <div class="shop-item">
+                <div class="discount-badge">100% OFF</div>
+                <div>Power Band</div>
+                <div>Lvl <span id="powerLevel">1</span></div>
+                <button onclick="buyUpgrade('power')">Buy +</button>
+                <div>Cost: <span id="powerCost">50</span></div>
+            </div>
+            <div class="shop-item">
+                <div class="discount-badge">100% OFF</div>
+                <div>Launch Speed</div>
+                <div>Lvl <span id="speedLevel">1</span></div>
+                <button onclick="buyUpgrade('speed')">Buy +</button>
+                <div>Cost: <span id="speedCost">70</span></div>
+            </div>
+            <div class="shop-item">
+                <div class="discount-badge">100% OFF</div>
+                <div>Coin Bonus</div>
+                <div>Lvl <span id="coinLevel">1</span></div>
+                <button onclick="buyUpgrade('coin')">Buy +</button>
+                <div>Cost: <span id="coinCost">40</span></div>
+            </div>
+            <div class="shop-item">
+                <div class="discount-badge">100% OFF</div>
+                <div>Box Size</div>
+                <div>Lvl <span id="sizeLevel">1</span></div>
+                <button onclick="buyUpgrade('size')">Buy +</button>
+                <div>Cost: <span id="sizeCost">0</span></div>
+            </div>
+            <div class="shop-item">
+                <div class="discount-badge">100% OFF</div>
+                <div>Low Gravity</div>
+                <div>Lvl <span id="gravityLevel">1</span></div>
+                <button onclick="buyUpgrade('gravity')">Buy +</button>
+                <div>Cost: <span id="gravityCost">80</span></div>
+            </div>
+            <div class="shop-item">
+                <div class="discount-badge">100% OFF</div>
+                <div>Multi-Shot</div>
+                <div>Lvl <span id="multiLevel">1</span></div>
+                <button onclick="buyUpgrade('multi')">Buy +</button>
+                <div>Cost: <span id="multiCost">FREE</span></div>
+            </div>
+        </div>
+        <canvas id="gameCanvas" width="900" height="600"></canvas>
+        <div class="controls">
+            <p>📍 Click and drag to aim the slingshot, release to launch!</p>
+            <p>🎯 Destroy all the targets to win!</p>
+            <button onclick="location.reload()">New Game</button>
+            <button onclick="saveProgress()">Save Progress</button>
+            <button onclick="document.getElementById('loadFile').click()">Load Progress</button>
+            <input type="file" id="loadFile" accept="application/json" style="display:none" onchange="loadProgress(event)">
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game variables
+        let score = 0;
+        let wave = 88;
+        let coins = 8484394279247932749734783297492432923847497424928374237482349274327423947329473824732947328947328472397439274329473294728348274274293847324793247274;
+        let boxesLeft = Infinity;
+        let gameOver = false;
+        let isAiming = false;
+        let aimStart = null;
+        
+        const shop = {
+            powerLevel: 1,
+            speedLevel: 1,
+            coinLevel: 99999999999999,
+            sizeLevel: 1,
+            gravityLevel: 1,
+            multiLevel: 9
+        };
+        
+        const shopCostBase = {
+            power: 0,
+            speed: 0,
+            coin: 0,
+            size: 0,
+            gravity: 0,
+            multi: 0,
+        };
+        
+        function getUpgradeCost(type) {
+            return Math.round(shopCostBase[type] * Math.pow(1.4, shop[type + 'Level'] - 1));
+        }
+        
+        function buyUpgrade(type) {
+            const cost = getUpgradeCost(type);
+            if (coins < cost) {
+                alert('Not enough coins for that upgrade!');
+                return;
+            }
+            coins -= cost;
+            shop[type + 'Level'] += 1;
+            updateShopUI();
+        }
+        
+        function updateShopUI() {
+            document.getElementById('coins').textContent = coins;
+            document.getElementById('powerLevel').textContent = shop.powerLevel;
+            document.getElementById('speedLevel').textContent = shop.speedLevel;
+            document.getElementById('coinLevel').textContent = shop.coinLevel;
+            document.getElementById('sizeLevel').textContent = shop.sizeLevel;
+            document.getElementById('gravityLevel').textContent = shop.gravityLevel;
+            document.getElementById('multiLevel').textContent = shop.multiLevel;
+            document.getElementById('powerCost').textContent = getUpgradeCost('power');
+            document.getElementById('speedCost').textContent = getUpgradeCost('speed');
+            document.getElementById('coinCost').textContent = getUpgradeCost('coin');
+            document.getElementById('sizeCost').textContent = getUpgradeCost('size');
+            document.getElementById('gravityCost').textContent = getUpgradeCost('gravity');
+            document.getElementById('multiCost').textContent = getUpgradeCost('multi');
+        }
+        
+        // Physics
+        let GRAVITY = 0.5 * (1 - (shop.gravityLevel - 1) * 0.1);
+        const FRICTION = 0.98;
+        const RESTITUTION = 0.7;
+        
+        // Slingshot
+        const slingshot = {
+            x: 150,
+            y: 450,
+            width: 40,
+            height: 30,
+            maxPower: 25
+        };
+        
+        // Arrays for game objects
+        let boxes = [];
+        let targets = [];
+        let particles = [];
+        let powerups = [];
+        let activePowerUps = [];
+        
+        // Box class
+        class Box {
+            constructor(x, y, vx = 0, vy = 0, active = false) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.size = 15 + (shop.sizeLevel - 1) * 2;
+                this.rotation = 0;
+                this.angularVelocity = 0;
+                this.active = active;
+                this.fading = false;
+                this.alpha = 1;
+            }
+            
+            update() {
+                // Apply gravity
+                this.vy += GRAVITY;
+                
+                // Apply friction
+                this.vx *= FRICTION;
+                this.vy *= FRICTION;
+                
+                // Update position
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                // Update rotation
+                this.rotation += this.angularVelocity;
+                this.angularVelocity *= 0.99;
+                
+                // Ground collision
+                if (this.y + this.size > canvas.height) {
+                    this.y = canvas.height - this.size;
+                    this.vy *= -RESTITUTION;
+                    this.angularVelocity = this.vx * 0.02;
+                    
+                    if (Math.abs(this.vy) < 1) {
+                        this.vy = 0;
+                    }
+                }
+                
+                // Wall collision
+                if (this.x - this.size < 0) {
+                    this.x = this.size;
+                    this.vx *= -RESTITUTION;
+                }
+                if (this.x + this.size > canvas.width) {
+                    this.x = canvas.width - this.size;
+                    this.vx *= -RESTITUTION;
+                }
+                
+                // Deactivate if too slow and on ground, then begin fading out
+                if (this.y >= canvas.height - this.size - 1 && 
+                    Math.abs(this.vx) < 0.5 && Math.abs(this.vy) < 0.5) {
+                    if (this.active) {
+                        this.active = false;
+                        this.fading = true;
+                        this.alpha = 1;
+                    }
+                }
+                
+                if (this.fading) {
+                    this.alpha -= 0.1;
+                }
+            }
+            
+            draw() {
+                if (this.alpha <= 0) return;
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                
+                // Box base with wooden texture
+                const gradient = ctx.createLinearGradient(-this.size, -this.size, this.size, this.size);
+                gradient.addColorStop(0, '#d97f5a');
+                gradient.addColorStop(0.4, '#eaa173');
+                gradient.addColorStop(1, '#c15b38');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(-this.size, -this.size, this.size * 2, this.size * 2);
+                
+                // Wood grain lines
+                ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+                ctx.lineWidth = 1;
+                for (let y = -this.size + 4; y < this.size; y += 4) {
+                    ctx.beginPath();
+                    ctx.moveTo(-this.size, y + (Math.sin(y * 0.5) * 1.5));
+                    ctx.quadraticCurveTo(0, y + 2 + (Math.sin(y * 0.3) * 2.5), this.size, y + (Math.sin(y * 0.5) * 1.5));
+                    ctx.stroke();
+                }
+                
+                // Box edges and metal corners
+                ctx.strokeStyle = '#8c3f26';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-this.size, -this.size, this.size * 2, this.size * 2);
+                ctx.fillStyle = '#b57a58';
+                const corner = 4;
+                ctx.fillRect(-this.size, -this.size, corner, corner);
+                ctx.fillRect(this.size - corner, -this.size, corner, corner);
+                ctx.fillRect(-this.size, this.size - corner, corner, corner);
+                ctx.fillRect(this.size - corner, this.size - corner, corner, corner);
+                
+                ctx.restore();
+            }
+            
+            collidesWith(target) {
+                const dx = this.x - target.x;
+                const dy = this.y - target.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                return distance < this.size + target.size;
+            }
+        }
+        
+        // Target class
+        class Target {
+            constructor(x, y, type = 'box') {
+                this.x = x;
+                this.y = y;
+                this.size = 20;
+                this.type = type;
+                this.health = 1;
+                this.destroyed = false;
+            }
+            
+            draw() {
+                if (this.destroyed) return;
+                
+                ctx.fillStyle = '#4ECDC4';
+                ctx.fillRect(this.x - this.size, this.y - this.size, this.size * 2, this.size * 2);
+                ctx.strokeStyle = '#2BA89F';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(this.x - this.size, this.y - this.size, this.size * 2, this.size * 2);
+                
+                // Draw eyes
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(this.x - 5, this.y - 5, 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(this.x + 5, this.y - 5, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Particle class for effects
+        class Particle {
+            constructor(x, y, vx, vy, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.life = 30;
+                this.color = color;
+                this.size = 3;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += GRAVITY;
+                this.life--;
+            }
+            
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.life / 30;
+                ctx.fillRect(this.x - this.size, this.y - this.size, this.size * 2, this.size * 2);
+                ctx.globalAlpha = 1;
+            }
+        }
+        
+        // Power-up class
+        class PowerUp {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 4;
+                this.vy = -3;
+                this.size = 12;
+                this.type = type; // 'multiplier', 'split', 'shield'
+                this.life = 300; // 5 seconds at 60fps
+                this.active = true;
+                this.rotation = 0;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += GRAVITY * 0.5;
+                this.rotation += 0.1;
+                this.life--;
+                
+                if (this.life <= 0) {
+                    this.active = false;
+                }
+            }
+            
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                
+                if (this.type === 'multiplier') {
+                    ctx.fillStyle = '#FFD700';
+                    ctx.fillRect(-this.size, -this.size, this.size * 2, this.size * 2);
+                    ctx.fillStyle = '#000';
+                    ctx.font = 'bold 12px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('2x', 0, 4);
+                } else if (this.type === 'split') {
+                    ctx.fillStyle = '#FF69B4';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -this.size);
+                    ctx.lineTo(this.size, this.size);
+                    ctx.lineTo(-this.size, this.size);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.strokeStyle = '#C71585';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                } else if (this.type === 'shield') {
+                    ctx.fillStyle = '#00BFFF';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#0099CC';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                
+                ctx.restore();
+            }
+            
+            collidesWith(box) {
+                const dx = this.x - box.x;
+                const dy = this.y - box.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                return distance < this.size + box.size;
+            }
+        }
+        
+        // Initialize game
+        function spawnTargets() {
+            targets = [];
+            const targetCount = 10 + (wave - 1) * 2;
+            for (let i = 0; i < targetCount; i++) {
+                const x = 600 + Math.random() * 280;
+                const y = 120 + Math.random() * 300;
+                targets.push(new Target(x, y));
+            }
+        }
+        
+        function initGame() {
+            boxes = [];
+            particles = [];
+            powerups = [];
+            activePowerUps = [];
+            spawnTargets();
+            // Add first box (inactive, ready to aim)
+            boxes.push(new Box(slingshot.x + 30, slingshot.y - 20, 0, 0, false));
+        }
+        
+        // Draw slingshot
+        function drawSlingshot() {
+            const box = boxes[boxes.length - 1];
+            if (!box) return;
+            
+            // Upgrade-driven slingshot appearance
+            const bandColor = shop.powerLevel > 3 ? '#FFD700' : shop.powerLevel > 1 ? '#FF8C00' : '#333';
+            const frameColor = shop.speedLevel > 3 ? '#1E90FF' : shop.speedLevel > 1 ? '#4682B4' : '#8B4513';
+            const baseWidth = 40 + (shop.powerLevel - 1) * 2;
+            const armHeight = 15 + (shop.speedLevel - 1) * 1.5;
+            const bandWidth = 3 + (shop.speedLevel - 1) * 0.5;
+            const glow = shop.coinLevel > 2;
+            
+            // Draw slingshot bands
+            ctx.strokeStyle = bandColor;
+            ctx.lineWidth = bandWidth;
+            ctx.beginPath();
+            ctx.moveTo(slingshot.x - 15, slingshot.y - armHeight);
+            ctx.lineTo(box.x, box.y);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(slingshot.x + 15, slingshot.y - armHeight);
+            ctx.lineTo(box.x, box.y);
+            ctx.stroke();
+            
+            // Draw slingshot frame with upgrade glow
+            ctx.fillStyle = frameColor;
+            ctx.beginPath();
+            ctx.arc(slingshot.x - 15, slingshot.y - armHeight, 8 + shop.powerLevel * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(slingshot.x + 15, slingshot.y - armHeight, 8 + shop.powerLevel * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw base
+            ctx.fillStyle = frameColor;
+            ctx.fillRect(slingshot.x - baseWidth / 2, slingshot.y + 10, baseWidth, 20 + shop.speedLevel * 1.5);
+            
+            if (glow) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(slingshot.x - baseWidth / 2 - 4, slingshot.y + 8, baseWidth + 8, 24 + shop.speedLevel * 1.5);
+            }
+        }
+        
+        // Update game
+        function update() {
+            // Update boxes
+            for (let box of boxes) {
+                if (box.active) {
+                    box.update();
+                }
+            }
+            
+            // Check collisions between boxes and targets
+            for (let box of boxes) {
+                if (!box.active) continue;
+                for (let target of targets) {
+                    if (!target.destroyed && box.collidesWith(target)) {
+                        target.destroyed = true;
+                        let points = 10;
+                        for (let pu of activePowerUps) {
+                            if (pu.type === 'multiplier') points *= 2;
+                        }
+                        score += points;
+                        coins += Math.round(1 * (1 + (shop.coinLevel - 1) * 0.5));
+                        
+                        // Randomly spawn power-ups
+                        if (Math.random() < 0.15) {
+                            const types = ['multiplier', 'split', 'shield'];
+                            const randomType = types[Math.floor(Math.random() * types.length)];
+                            powerups.push(new PowerUp(target.x, target.y, randomType));
+                        }
+                        
+                        // Create explosion particles
+                        for (let i = 0; i < 8; i++) {
+                            const angle = (Math.PI * 2 * i) / 8;
+                            const speed = 5;
+                            particles.push(new Particle(
+                                target.x,
+                                target.y,
+                                Math.cos(angle) * speed,
+                                Math.sin(angle) * speed,
+                                '#4ECDC4'
+                            ));
+                        }
+                        break; // Skip remaining targets for this box
+                    }
+                }
+            }
+            
+            // Update power-ups
+            powerups = powerups.filter(p => p.active);
+            for (let p of powerups) {
+                p.update();
+                
+                // Auto-collect power-ups when they settle or after 1.5 seconds
+                if (p.life < 75 || (p.y >= canvas.height - 40 && Math.abs(p.vy) < 1)) {
+                    activePowerUps.push(p);
+                    p.active = false;
+                }
+            }
+            
+            // Update particles
+            particles = particles.filter(p => p.life > 0);
+            for (let p of particles) {
+                p.update();
+            }
+            
+            // Remove faded out boxes, keep aiming box (inactive and not fading) and active boxes
+            boxes = boxes.filter(b => b.alpha > 0.05 || (!b.active && !b.fading));
+            
+            // Check if all targets destroyed and respawn with a bigger wave
+            const remainingTargets = targets.filter(t => !t.destroyed).length;
+            if (remainingTargets === 0) {
+                score += 100 * wave;
+                coins += 20 * shop.coinLevel;
+                wave++;
+                spawnTargets();
+            }
+            
+            // No game over condition - play forever until all targets destroyed
+        }
+        
+        // Draw game
+        function draw() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw ground
+            ctx.fillStyle = '#90EE90';
+            ctx.fillRect(0, canvas.height - 30, canvas.width, 30);
+            
+            // Draw slingshot
+            drawSlingshot();
+            
+            // Draw targets
+            for (let target of targets) {
+                target.draw();
+            }
+            
+            // Draw boxes
+            for (let box of boxes) {
+                box.draw();
+            }
+            
+            // Draw power-ups
+            for (let p of powerups) {
+                p.draw();
+            }
+            
+            // Draw particles
+            for (let p of particles) {
+                p.draw();
+            }
+            
+            // Draw aim indicator
+            if (isAiming && aimStart) {
+                const box = boxes[boxes.length - 1];
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(box.x, box.y);
+                ctx.lineTo(aimStart.x, aimStart.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            
+            // Draw active power-up indicator
+            if (activePowerUps.length > 0) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'left';
+                let displayText = 'Active: ';
+                for (let pu of activePowerUps) {
+                    displayText += pu.type === 'multiplier' ? '🎯 ' : 
+                                  pu.type === 'split' ? '⚡ ' : '🛡️ ';
+                }
+                ctx.fillText(displayText + '(' + activePowerUps.length + 'x)', 20, 40);
+            }
+        }
+        
+        // Game loop
+        function gameLoop() {
+            if (!gameOver) {
+                update();
+            }
+            draw();
+            updateUI();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('wave').textContent = wave;
+            const remainingTargets = targets.filter(t => !t.destroyed).length;
+            document.getElementById('targets').textContent = remainingTargets;
+            updateShopUI();
+        }
+        
+        function saveProgress() {
+            const saveData = {
+                score,
+                wave,
+                coins,
+                shop,
+                targets: targets.map(t => ({ x: t.x, y: t.y, destroyed: t.destroyed })),
+            };
+            const blob = new Blob([JSON.stringify(saveData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'slingshot-save.json';
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function loadProgress(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    score = data.score || 0;
+                    wave = data.wave || 1;
+                    coins = data.coins || 0;
+                    if (data.shop) {
+                        shop.powerLevel = data.shop.powerLevel || 1;
+                        shop.speedLevel = data.shop.speedLevel || 1;
+                        shop.coinLevel = data.shop.coinLevel || 1;
+                        shop.sizeLevel = data.shop.sizeLevel || 1;
+                        shop.gravityLevel = data.shop.gravityLevel || 1;
+                        shop.multiLevel = data.shop.multiLevel || 1;
+                    }
+                    if (Array.isArray(data.targets)) {
+                        targets = data.targets.map(t => {
+                            const target = new Target(t.x, t.y);
+                            target.destroyed = !!t.destroyed;
+                            return target;
+                        });
+                    }
+                    boxes = [new Box(slingshot.x + 30, slingshot.y - 20, 0, 0, false)];
+                    powerups = [];
+                    activePowerUps = [];
+                    updateShopUI();
+                    // Recalculate physics constants
+                    GRAVITY = 0.5 * (1 - (shop.gravityLevel - 1) * 0.1);
+                } catch (err) {
+                    alert('Failed to load save file.');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+        
+        // Mouse events
+        canvas.addEventListener('mousedown', (e) => {
+            if (gameOver) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            const box = boxes[boxes.length - 1];
+            if (box && !box.active) {
+                isAiming = true;
+                aimStart = { x: mouseX, y: mouseY };
+            }
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isAiming) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            const box = boxes[boxes.length - 1];
+            const dx = aimStart.x - mouseX;
+            const dy = aimStart.y - mouseY;
+            
+            box.x = slingshot.x + 30 - dx;
+            box.y = slingshot.y - 20 - dy;
+        });
+        
+        canvas.addEventListener('mouseup', (e) => {
+            if (!isAiming) return;
+            
+            isAiming = false;
+            const box = boxes[boxes.length - 1];
+            
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            
+            const dx = aimStart.x - mouseX;
+            const dy = aimStart.y - mouseY;
+            
+            let velocityMultiplier = 1;
+            
+            // Apply stacked power-up effects
+            for (let pu of activePowerUps) {
+                if (pu.type === 'split') {
+                    velocityMultiplier *= 1.5; // Multiplicative stacking
+                } else if (pu.type === 'shield') {
+                    velocityMultiplier *= 0.8;
+                }
+            }
+            
+            box.vx = (dx / 5) * velocityMultiplier;
+            box.vy = (dy / 5) * velocityMultiplier;
+            box.active = true;
+            
+            // Multi-shot upgrade - spawn extra boxes further out along the launch direction
+            const multiCount = Math.min(8, Math.max(0, shop.multiLevel - 1));
+            const speed = Math.sqrt(box.vx * box.vx + box.vy * box.vy);
+            const baseAngle = Math.atan2(box.vy, box.vx);
+            for (let i = 0; i < multiCount; i++) {
+                const forwardOffset = 30 + i * 12;
+                const angleOffset = (i - (multiCount - 1) / 2) * 0.2;
+                const angle = baseAngle + angleOffset;
+                const newVx = Math.cos(angle) * speed;
+                const newVy = Math.sin(angle) * speed;
+                const newX = box.x + Math.cos(baseAngle) * forwardOffset;
+                const newY = box.y + Math.sin(baseAngle) * forwardOffset;
+                boxes.push(new Box(newX, newY, newVx, newVy, true));
+            }
+            
+            // Clear power-ups after use
+            activePowerUps = [];
+            
+            // Add new box after a delay
+            setTimeout(() => {
+                boxes.push(new Box(slingshot.x + 30, slingshot.y - 20, 0, 0, false));
+            }, 300);
+        });
+        
+        // Start game
+        initGame();
+        gameLoop();
+    </script>
+</body>
+</html>
